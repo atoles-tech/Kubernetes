@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: payment-service-mongo-db
+spec:
+  selector:
+    app: payment-service-mongo-db
+  ports:
+    - protocol: TCP
+      port: 27017
+      targetPort: 27017
+  
