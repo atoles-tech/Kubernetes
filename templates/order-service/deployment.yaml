@@ -1,0 +1,51 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: 
+  name: order-service
+  labels:
+    app: order-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: order-service
+  template:
+    metadata:
+      labels:
+        app: order-service
+    spec:  
+      containers:
+      - name: order-service
+        image: order-service:latest
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 8083
+        livenessProbe:
+          tcpSocket:
+            port: 8083
+          initialDelaySeconds: 120
+          periodSeconds: 10
+
+        readinessProbe:
+          httpGet:
+            path: /actuator/health
+            port: 8083
+            scheme: HTTP
+          initialDelaySeconds: 90
+          periodSeconds: 10
+          failureThreshold: 3
+        env:
+          - name: DB_URL_DOCKER
+            value: jdbc:postgresql://postgres-order:5432/order_service
+          - name: DB_USERNAME
+            valueFrom:
+              secretKeyRef:
+                name: order-db
+                key: username
+          - name: DB_PASSWORD
+            valueFrom:
+              secretKeyRef:
+                name: order-db
+                key: password
+          - name: JWT_SECRET
+            value: c3VwZXJTZWN1cmVTZWNyZXRLZXlGb3JKV1RDb25maWd1cmF0aW9uMTIz

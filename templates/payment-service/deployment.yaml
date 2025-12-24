@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: 
+  name: payment-service
+  labels:
+    app: payment-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: payment-service
+  template:
+    metadata:
+      labels:
+        app: payment-service
+    spec:  
+      containers:
+      - name: payment-service
+        image: payment-service:latest
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 8086
+        livenessProbe:
+          tcpSocket:
+            port: 8086
+          initialDelaySeconds: 120
+          periodSeconds: 10
+
+        readinessProbe:
+          httpGet:
+            path: /actuator/health
+            port: 8086
+            scheme: HTTP
+          initialDelaySeconds: 90
+          periodSeconds: 10
+          failureThreshold: 3
+        env:
+          - name: DB_HOST_PAYMENT
+            value: "payment-service-mongo-db"
+          - name: DB_PORT_PAYMENT
+            value: "27017"
+          - name: DB_DATABASE_PAYMENT
+            value: "payment_service"
+          - name: KAFKA_URL
+            value: "kafka:9092"
